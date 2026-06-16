@@ -1,0 +1,212 @@
+{
+  "CAND_0000031": {
+    "relevance_tier": 5,
+    "current_title": "Recommendation Systems Engineer",
+    "years_of_experience": 6.0,
+    "headline": "Recommendation Systems Engineer | Search, Ranking & Retrieval",
+    "note": "Bullseye: shipped LtR/XGBoost ranking + offline-online eval at Swiggy/Uber/Zomato; IR/Pinecone/Embeddings expert; active, otw, relocate."
+  },
+  "CAND_0005260": {
+    "relevance_tier": 5,
+    "current_title": "Senior NLP Engineer",
+    "years_of_experience": 5.2,
+    "headline": "Senior NLP Engineer | LLMs, RAG, Vector Search | ex-Top Tech",
+    "note": "Bullseye: recruiter-facing RAG ranking 50M q/mo (BM25+dense BGE/FAISS + LLM rerank), eval framework, candidate-JD matching, LoRA/QLoRA fine-tune at Netflix/Yellow.ai."
+  },
+  "CAND_0015065": {
+    "relevance_tier": 4,
+    "current_title": "AI Research Engineer",
+    "years_of_experience": 3.9,
+    "headline": "AI Research Engineer | Building ML-powered solutions",
+    "note": "Strong: Learning-to-Rank + IR + recsys (collab filtering) at Flipkart/Nykaa, RAG/Qdrant, available. Gap: only 3.9y, below 5-9 band; lighter on deep-learning."
+  },
+  "CAND_0023559": {
+    "relevance_tier": 3,
+    "current_title": "Data Scientist",
+    "years_of_experience": 4.7,
+    "headline": "Data Scientist | Building ML-powered solutions",
+    "note": "Relevant: recsys collab-filtering at upGrad/Zomato (product cos), Elasticsearch/HF, highly engaged (rr0.83,otw). Gap: self-described lighter than FAANG; some CV/speech skill noise."
+  },
+  "CAND_0082291": {
+    "relevance_tier": 3,
+    "current_title": "Senior Software Engineer (ML)",
+    "years_of_experience": 5.8,
+    "headline": "Senior Software Engineer (ML) | 5.8 yrs in analytics & ML",
+    "note": "Relevant: 5.8y applied ML, recsys (matrix factorization, production) at Meesho + forecasting; sentence-transformers/elasticsearch. Gap: forecasting-heavy, not core ranking."
+  },
+  "CAND_0093331": {
+    "relevance_tier": 3,
+    "current_title": "NLP Engineer",
+    "years_of_experience": 16.1,
+    "headline": "NLP Engineer | Applied ML | Building intelligent products",
+    "note": "Relevant: real semantic search (500K docs, sentence-transformers MiniLM->bge + FAISS), NLP, BM25/Milvus, high github. Concerns: experience inflation (profile 16y vs evidence 7y); internal-KB search not product ranking; Genpact AI services."
+  },
+  "CAND_0000010": {
+    "relevance_tier": 2,
+    "current_title": "Data Engineer",
+    "years_of_experience": 4.6,
+    "headline": "Data Engineer | Data pipelines & analytics",
+    "note": "Adjacent: coherent data engineer at Ola, ~30%% lightweight ML (clustering/churn, sklearn/XGBoost) + 70%% infra. Not ranking/retrieval; ML not core."
+  },
+  "CAND_0000422": {
+    "relevance_tier": 2,
+    "current_title": "AI Research Engineer",
+    "years_of_experience": 6.3,
+    "headline": "AI Research Engineer | Data Science & ML enthusiast",
+    "note": "Adjacent: 6.3y NLP classification + churn at small conversational/voice-AI startups; some LtR/OpenSearch but CV noise (YOLO/OpenCV). Weak on product-scale ranking."
+  },
+  "CAND_0002610": {
+    "relevance_tier": 2,
+    "current_title": "Senior Software Engineer (ML)",
+    "years_of_experience": 3.0,
+    "headline": "Senior Software Engineer (ML) | Building ML-powered solutions",
+    "note": "Adjacent: only 3.0y (just above floor); recsys + churn; vector-search skills; low engagement (rr0.26); US-based (no visa sponsorship per JD)."
+  },
+  "CAND_0025293": {
+    "relevance_tier": 2,
+    "current_title": "Data Scientist",
+    "years_of_experience": 6.4,
+    "headline": "Data Scientist | Data Science & ML enthusiast",
+    "note": "Adjacent: predictive modeling + NLP classification + speech/ASR at Mad Street Den/Unacademy; BM25/pgvector present but no real ranking-at-scale."
+  },
+  "CAND_0053527": {
+    "relevance_tier": 2,
+    "current_title": "Junior ML Engineer",
+    "years_of_experience": 7.0,
+    "headline": "Junior ML Engineer | Building ML-powered solutions",
+    "note": "Adjacent: NLP classification + recsys + forecasting at PhonePe/PolicyBazaar; IR skills present but heavy CV; Junior title at 7y."
+  },
+  "CAND_0062462": {
+    "relevance_tier": 2,
+    "current_title": "Computer Vision Engineer",
+    "years_of_experience": 5.0,
+    "headline": "Computer Vision Engineer | Building ML-powered solutions",
+    "note": "Adjacent: CV Engineer, recsys + forecasting; IR skills (Haystack/Milvus/LlamaIndex) but CV core; one role at Tech Mahindra (consulting)."
+  },
+  "CAND_0067322": {
+    "relevance_tier": 2,
+    "current_title": "Data Scientist",
+    "years_of_experience": 4.3,
+    "headline": "Data Scientist | Building ML-powered solutions",
+    "note": "Adjacent: 4.3y DS with recsys + fraud detection at Nykaa/Niramai; CV-heavy skills (CNN/Image Classification 60m); low engagement (rr0.47)."
+  },
+  "CAND_0070333": {
+    "relevance_tier": 2,
+    "current_title": "AI Research Engineer",
+    "years_of_experience": 4.7,
+    "headline": "AI Research Engineer | Building ML-powered solutions",
+    "note": "Adjacent: mixed CV/diffusion + forecasting + recsys; one role at TCS (consulting); mediocre engagement (rr0.48)."
+  },
+  "CAND_0085851": {
+    "relevance_tier": 2,
+    "current_title": "ML Engineer",
+    "years_of_experience": 7.0,
+    "headline": "ML Engineer | 7.0 yrs in analytics & ML",
+    "note": "Adjacent: applied ML at voice-AI startups (Saarthi.ai x2) + CV image moderation; weak engagement (rr0.37); AI-services flavor."
+  },
+  "CAND_0095207": {
+    "relevance_tier": 2,
+    "current_title": "Computer Vision Engineer",
+    "years_of_experience": 4.0,
+    "headline": "Computer Vision Engineer | Building ML-powered solutions",
+    "note": "Adjacent: titled CV Engineer; actual mix of NLP-classification + recsys; recsys/FAISS/Weaviate skills but CV core (image classification/moderation)."
+  },
+  "CAND_0000015": {
+    "relevance_tier": 1,
+    "current_title": "Software Engineer",
+    "years_of_experience": 5.4,
+    "headline": "Software Engineer | Cloud & DevOps",
+    "note": "Coherent software engineer, self-described AI/ML at self-learner level; career is cloud/devops/mobile. Not an ML practitioner."
+  },
+  "CAND_0000023": {
+    "relevance_tier": 1,
+    "current_title": "Software Engineer",
+    "years_of_experience": 3.7,
+    "headline": "Software Engineer | Cloud & DevOps",
+    "note": "Coherent backend software engineer, self-learner ML; career test-automation/frontend. Not ML."
+  },
+  "CAND_0000044": {
+    "relevance_tier": 1,
+    "current_title": "Frontend Engineer",
+    "years_of_experience": 5.7,
+    "headline": "Frontend Engineer | Backend systems & APIs",
+    "note": "Coherent web/API software engineer (Python/Django), self-learner ML; career frontend/devops. Not ML."
+  },
+  "CAND_0000002": {
+    "relevance_tier": 0,
+    "current_title": "Operations Manager",
+    "years_of_experience": 12.5,
+    "headline": "Operations Manager | 12.5+ yrs experience",
+    "note": "Trap: incoherent keyword-stuffer; title Operations Manager, summary marketing manager, scrambled career; random AI skill noise."
+  },
+  "CAND_0000004": {
+    "relevance_tier": 0,
+    "current_title": "Marketing Manager",
+    "years_of_experience": 3.8,
+    "headline": "Marketing Manager | Driving business outcomes",
+    "note": "Trap: Marketing Manager, incoherent career (mech eng / ops / BA descriptions), keyword-noise skills."
+  },
+  "CAND_0000005": {
+    "relevance_tier": 0,
+    "current_title": "Accountant",
+    "years_of_experience": 11.0,
+    "headline": "Accountant | Helping teams scale",
+    "note": "Trap: Accountant, marketing-manager summary, consulting career; AI skills are noise."
+  },
+  "CAND_0000017": {
+    "relevance_tier": 0,
+    "current_title": "Accountant",
+    "years_of_experience": 12.3,
+    "headline": "Accountant | 12.3+ yrs experience",
+    "note": "Trap: Accountant, 12y consulting/admin career, incoherent; skill noise."
+  },
+  "CAND_0000021": {
+    "relevance_tier": 0,
+    "current_title": "Project Manager",
+    "years_of_experience": 14.5,
+    "headline": "Project Manager | AI enthusiast | Building with LLMs",
+    "note": "Trap: classic keyword-stuffer - Project Manager AI enthusiast with Recommendation Systems/Fine-tuning LLMs/Pinecone/Vector Search skills over a 14.5y PM/marketing/support career at consulting firms."
+  },
+  "CAND_0000030": {
+    "relevance_tier": 0,
+    "current_title": "Marketing Manager",
+    "years_of_experience": 10.0,
+    "headline": "Marketing Manager | Driving business outcomes",
+    "note": "Trap: Marketing Manager, incoherent career, keyword-noise skills."
+  },
+  "CAND_0000034": {
+    "relevance_tier": 0,
+    "current_title": "Business Analyst",
+    "years_of_experience": 14.5,
+    "headline": "Business Analyst | Driving business outcomes",
+    "note": "Trap: Business Analyst, 14.5y consulting/BA/content career, incoherent; skill noise."
+  },
+  "CAND_0000041": {
+    "relevance_tier": 0,
+    "current_title": "Operations Manager",
+    "years_of_experience": 13.7,
+    "headline": "Operations Manager | Helping teams scale",
+    "note": "Trap: Operations Manager, marketing-manager summary, scrambled career; very low engagement."
+  },
+  "CAND_0000045": {
+    "relevance_tier": 0,
+    "current_title": "Project Manager",
+    "years_of_experience": 12.2,
+    "headline": "Project Manager | 12.2+ yrs experience",
+    "note": "Trap: Project Manager, 12y PM/sales/design career across consulting, incoherent; skill noise."
+  },
+  "CAND_0000050": {
+    "relevance_tier": 0,
+    "current_title": "Business Analyst",
+    "years_of_experience": 13.5,
+    "headline": "Business Analyst | Helping teams scale",
+    "note": "Trap: Business Analyst, marketing-manager summary, consulting career, incoherent; skill noise."
+  },
+  "CAND_0095619": {
+    "relevance_tier": 0,
+    "current_title": "NLP Engineer",
+    "years_of_experience": 15.6,
+    "headline": "NLP Engineer | Applied ML | Building intelligent products",
+    "note": "HONEYPOT: keyword-perfect ranking profile (Learning-to-Rank expert, owned e-commerce ranking layer) BUT impossible - profile claims 15.6y vs 4.2y evidence; skill durations (Pinecone 74m, Weaviate 60m) exceed 50-month total career."
+  }
+}
