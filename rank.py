@@ -176,7 +176,7 @@ def main():
         cand = item['candidate_obj']
         features = item['features']
         
-        reasoning = generate_reasoning(cand, features, rubric, item['must_have_base'], score)
+        reasoning = generate_reasoning(cand, features, rubric, item['must_have_base'], score, rank=rank)
         
         rows.append({
             'candidate_id': cid,
