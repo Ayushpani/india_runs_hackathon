@@ -1,6 +1,8 @@
-numpy
-pandas
-pyarrow
-torch
-transformers
-rank-bm25
+# Tested on Python 3.14. Versions are pinned so that precomputed embeddings and
+# the ranking output reproduce exactly in a clean environment (Stage 3).
+numpy==2.3.5
+pandas==3.0.2
+pyarrow==24.0.0
+torch==2.10.0
+transformers==4.57.6
+rank-bm25==0.2.2

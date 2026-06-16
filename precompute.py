@@ -10,8 +10,10 @@ def mean_pooling(model_output, attention_mask):
     input_mask_expanded = attention_mask.unsqueeze(-1).expand(token_embeddings.size()).float()
     return torch.sum(token_embeddings * input_mask_expanded, 1) / torch.clamp(input_mask_expanded.sum(1), min=1e-9)
 
-def precompute(subsample=False):
+def precompute(subsample=False, candidates_path=None):
     script_dir = os.path.dirname(os.path.abspath(__file__))
+    if candidates_path is None:
+        candidates_path = os.path.join(script_dir, '..', 'candidates.jsonl')
     artifacts_dir = os.path.join(script_dir, 'artifacts')
     try:
         os.makedirs(artifacts_dir, exist_ok=True)
@@ -58,9 +60,9 @@ def precompute(subsample=False):
     # Each record is parsed one-at-a-time in the loop below and then discarded, and
     # the original line is reused as the stored raw_json (no re-serialization). This
     # keeps peak RAM well under the 16GB budget on the full 100K pool.
-    print("Loading candidates...", flush=True)
+    print(f"Loading candidates from {candidates_path}...", flush=True)
     lines = []
-    with open(os.path.join(script_dir, '../candidates.jsonl'), 'r', encoding='utf-8') as f:
+    with open(candidates_path, 'r', encoding='utf-8') as f:
         for line in f:
             line = line.strip()
             if line:
@@ -184,5 +186,7 @@ if __name__ == "__main__":
     import argparse
     parser = argparse.ArgumentParser()
     parser.add_argument('--subsample', action='store_true')
+    parser.add_argument('--candidates', default=None,
+                        help="Path to candidates.jsonl (defaults to ../candidates.jsonl)")
     args = parser.parse_args()
-    precompute(subsample=args.subsample)
+    precompute(subsample=args.subsample, candidates_path=args.candidates)

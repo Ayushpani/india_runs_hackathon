@@ -185,14 +185,30 @@ def main():
             'reasoning': reasoning
         })
         
-    # Fill up to 100 if we have less (should not happen, but for safety)
-    while len(rows) < 100:
-        rows.append({
-            'candidate_id': f"CAND_0000000",
-            'rank': len(rows) + 1,
-            'score': 0.0,
-            'reasoning': "Placeholder candidate."
-        })
+    # Safety net: if fewer than 100 candidates survived the gates (effectively
+    # impossible given ~2,500 are retrieved, but the submission must always be
+    # exactly 100 valid rows), back-fill from the global retrieval ranking using
+    # real candidate IDs from the pool. A fabricated ID would fail Stage-3
+    # validation, which requires every candidate_id to exist in candidates.jsonl.
+    if len(rows) < 100:
+        chosen = {r['candidate_id'] for r in rows}
+        last_score = rows[-1]['score'] if rows else 0.0
+        global_order = np.argsort(base_scores)[::-1]
+        for idx in global_order:
+            if len(rows) >= 100:
+                break
+            cid = df_features.iloc[idx]['candidate_id']
+            if cid in chosen:
+                continue
+            chosen.add(cid)
+            # Strictly decreasing score keeps the submission monotone and tie-free.
+            last_score -= 1e-9
+            rows.append({
+                'candidate_id': cid,
+                'rank': len(rows) + 1,
+                'score': last_score,
+                'reasoning': "Included to complete the top 100; ranked on retrieval score, below the fully-scored candidates.",
+            })
         
     # 7. Save Submission
     print(f"Saving submission to {args.out}...", flush=True)
