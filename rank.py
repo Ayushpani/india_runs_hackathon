@@ -40,8 +40,14 @@ def main():
         raise FileNotFoundError(f"Precomputed features parquet file missing at {artifacts_dir}! Please run precompute.py first.")
         
     df_features = pd.read_parquet(os.path.join(artifacts_dir, 'precomputed_features.parquet'))
-    candidate_embeddings = np.load(os.path.join(artifacts_dir, 'candidate_embeddings.npy'))
-    rubric_embeddings_data = np.load(os.path.join(artifacts_dir, 'rubric_embeddings.npy'), allow_pickle=True).item()
+
+    # Role-level rubric similarities are precomputed (rubric_sims column): for each
+    # candidate, the best matching role against each rubric item, ordered as
+    # rubric.json must_haves + nice_to_haves. No embeddings or model are loaded at
+    # rank time -- retrieval and evidence are pure array lookups over this matrix.
+    sims_matrix = np.asarray(df_features['rubric_sims'].tolist(), dtype=np.float32)
+    rubric_items = rubric.get('must_haves', []) + rubric.get('nice_to_haves', [])
+    id_to_col = {it['id']: i for i, it in enumerate(rubric_items)}
 
     # No transformer at rank time: coherence is precomputed (coherence_sim column)
     # and full profiles come from the raw_json column, so we never read candidates.jsonl.
@@ -61,46 +67,17 @@ def main():
     for idx, row in enumerate(features_list):
         consistency_multipliers[idx] = evaluate_consistency(row)
         
-    # Get Layer 2 Base must-have matching score
-    # First, build must-have weight vector and must-have embedding matrix
+    # Layer 2 retrieval: weighted best-role match against the must-haves.
     must_haves = rubric.get('must_haves', [])
-    must_have_weights = []
-    must_have_embs = []
-    
-    rubric_ids = rubric_embeddings_data['ids']
-    rubric_embs = rubric_embeddings_data['embeddings']
-    
-    # Normalize rubric embeddings
-    rubric_emb_norms = np.linalg.norm(rubric_embs, axis=1, keepdims=True)
-    rubric_embs_normed = np.divide(rubric_embs, rubric_emb_norms, out=np.zeros_like(rubric_embs), where=rubric_emb_norms > 1e-9)
-    
-    emb_dict_normed = {rid: rubric_embs_normed[i] for i, rid in enumerate(rubric_ids)}
-    
-    for item in must_haves:
-        item_id = item['id']
-        weight = item.get('weight', 1.0)
-        if item_id in emb_dict_normed:
-            must_have_weights.append(weight)
-            must_have_embs.append(emb_dict_normed[item_id])
-            
-    must_have_weights = np.array(must_have_weights)
-    must_have_embs = np.array(must_have_embs)  # Shape (M, 384)
-    must_have_total_weight = np.sum(must_have_weights)
-    
-    # Normalize candidate embeddings
-    cand_emb_norms = np.linalg.norm(candidate_embeddings, axis=1, keepdims=True)
-    candidate_embeddings_normed = np.divide(candidate_embeddings, cand_emb_norms, out=np.zeros_like(candidate_embeddings), where=cand_emb_norms > 1e-9)
-    
-    # Compute similarity matrix (num_candidates, M)
-    similarities = np.dot(candidate_embeddings_normed, must_have_embs.T)
-    
-    # Apply similarity threshold
+    mh_cols = [id_to_col[it['id']] for it in must_haves if it['id'] in id_to_col]
+    mh_weights = np.array([it.get('weight', 1.0) for it in must_haves if it['id'] in id_to_col])
+    mh_total = mh_weights.sum()
+
     SIM_THRESHOLD = 0.35
-    scores = np.maximum(0.0, (similarities - SIM_THRESHOLD) / (1.0 - SIM_THRESHOLD))
-    
-    # Weighted average per candidate
-    must_have_scores = np.dot(scores, must_have_weights) / must_have_total_weight if must_have_total_weight > 0 else np.zeros(num_candidates)
-    
+    mh_sims = sims_matrix[:, mh_cols]                                   # (N, M) best-role sims
+    scores = np.maximum(0.0, (mh_sims - SIM_THRESHOLD) / (1.0 - SIM_THRESHOLD))
+    must_have_scores = (scores @ mh_weights / mh_total) if mh_total > 0 else np.zeros(num_candidates)
+
     # Combined base score
     base_scores = consistency_multipliers * must_have_scores
     
@@ -138,8 +115,8 @@ def main():
         if is_honeypot(cand):
             continue
 
-        # Layer 2: Evidence fit score (base_score + nice to have + bonuses)
-        l2_score = evaluate_evidence(cand_idx, candidate_embeddings_normed, rubric_embeddings_data, rubric, features)
+        # Layer 2: Evidence fit score (best-role must/nice matches + bonuses)
+        l2_score = evaluate_evidence(sims_matrix[cand_idx], rubric, id_to_col, features)
         
         # Layer 3: Coherence (precomputed cosine -> multiplier; no model at rank time)
         l3_multiplier = coherence_multiplier(features.get('coherence_sim'))

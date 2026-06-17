@@ -1,5 +1,13 @@
 import re
 
+
+def _has_term(text, terms):
+    """Whole-word term match. Substring matching is unsafe here: 'intern' would
+    match 'internal', 'paper' would match 'newspaper', etc., which caused the
+    research-only and other anti-signals to fire on strong candidates."""
+    return any(re.search(r'\b' + re.escape(t) + r'\b', text) for t in terms)
+
+
 def evaluate_antisignals(candidate, features, rubric, evidence_score=0.0):
     """
     Layer 4: Rubric-driven anti-signal penalties.
@@ -76,8 +84,8 @@ def evaluate_antisignals(candidate, features, rubric, evidence_score=0.0):
         wrapper_terms = ["langchain", "llamaindex", "llama-index", "openai api", "gpt api", "prompt engineering", "wrapper"]
         core_ml_terms = ["pytorch", "tensorflow", "scikit-learn", "xgboost", "random forest", "regression", "neural network", "classification", "deep learning", "nlp", "information retrieval", "bm25", "search engine", "embedding", "recommendation"]
         
-        has_wrapper = any(term in desc_text for term in wrapper_terms)
-        has_core_ml = any(term in desc_text for term in core_ml_terms)
+        has_wrapper = _has_term(desc_text, wrapper_terms)
+        has_core_ml = _has_term(desc_text, core_ml_terms)
         
         if has_wrapper and not has_core_ml:
             penalty_multiplier *= (1.0 - penalty)
@@ -90,8 +98,8 @@ def evaluate_antisignals(candidate, features, rubric, evidence_score=0.0):
         cv_speech_terms = ["cnn", "yolo", "opencv", "computer vision", "image segmentation", "object detection", "asr", "whisper", "speech-to-text", "audio classification"]
         nlp_ir_terms = ["nlp", "information retrieval", "retrieval", "vector database", "pinecone", "weaviate", "milvus", "elasticsearch", "bm25", "bert", "transformer", "text classification"]
         
-        has_cv_speech = any(term in desc_text for term in cv_speech_terms)
-        has_nlp_ir = any(term in desc_text for term in nlp_ir_terms)
+        has_cv_speech = _has_term(desc_text, cv_speech_terms)
+        has_nlp_ir = _has_term(desc_text, nlp_ir_terms)
         
         if has_cv_speech and not has_nlp_ir:
             penalty_multiplier *= (1.0 - penalty)
@@ -101,8 +109,8 @@ def evaluate_antisignals(candidate, features, rubric, evidence_score=0.0):
         config = anti_dict['research_only']
         penalty = config.get('penalty', 0.40)
         
-        research_terms = ["researcher", "intern", "publication", "paper", "dataset creation", "arxiv"]
-        has_research = any(term in desc_text for term in research_terms)
+        research_terms = ["researcher", "research intern", "publication", "paper", "dataset creation", "arxiv", "phd thesis"]
+        has_research = _has_term(desc_text, research_terms)
         prod_count = features.get('production_signal_count', 0)
         
         if has_research and prod_count == 0:

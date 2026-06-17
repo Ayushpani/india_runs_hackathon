@@ -80,12 +80,14 @@ def precompute(subsample=False, candidates_path=None):
 
     candidate_career_texts = []
     profile_texts = []
+    role_texts = []        # one entry per (candidate, role) for role-level evidence
+    role_owner = []        # candidate index that each role text belongs to
     feature_rows = []
 
     prod_phrases = ["shipped to production", "served", "qps", "rolled out", "in production", "deployed to", "at scale"]
 
     print("Extracting features and texts...", flush=True)
-    for line in lines:
+    for ci, line in enumerate(lines):
         c = json.loads(line)
         cid = c['candidate_id']
         profile = c.get('profile', {})
@@ -97,13 +99,19 @@ def precompute(subsample=False, candidates_path=None):
         profile_texts.append(" ".join(filter(None, [
             profile.get('current_title', ''), profile.get('headline', ''), profile.get('summary', '')])))
 
-        # 1. Career text for embedding
+        # 1. Career text (for coherence) + per-role texts (for role-level evidence).
+        #    Averaging the whole career into one vector dilutes a single strong role,
+        #    so we also embed each role separately and later take the best role match
+        #    per rubric item.
         hist_texts = []
         production_signal_count = 0
         total_duration = 0
         for job in history:
             desc = job.get('description', '')
+            role_text = (job.get('title', '') + " " + desc).strip()
             hist_texts.append(job.get('title', '') + " " + desc)
+            role_texts.append(role_text if role_text else job.get('title', '') or 'role')
+            role_owner.append(ci)
             total_duration += job.get('duration_months', 0)
 
             desc_lower = desc.lower()
@@ -154,30 +162,45 @@ def precompute(subsample=False, candidates_path=None):
             'raw_json': line,
         })
 
-    print("Embedding candidates (this may take a few minutes)...", flush=True)
+    def _row_normalize(a):
+        n = np.linalg.norm(a, axis=1, keepdims=True)
+        return np.divide(a, n, out=np.zeros_like(a), where=n > 1e-9)
+
+    N = len(feature_rows)
+
+    print("Embedding career text (for coherence)...", flush=True)
     candidate_embeddings = get_embeddings(candidate_career_texts, batch_size=128)
-    np.save(os.path.join(artifacts_dir, 'candidate_embeddings.npy'), candidate_embeddings)
     candidate_career_texts = None  # free
 
     # Coherence is a property of the profile, not the JD -> precompute it here so the
     # transformer never runs at rank time. Store raw cosine; rank.py maps it to a
     # multiplier (so the mapping can be retuned without re-embedding).
-    print("Embedding profile text for coherence...", flush=True)
+    print("Embedding profile text (for coherence)...", flush=True)
     profile_embeddings = get_embeddings(profile_texts, batch_size=128)
     profile_texts = None  # free
+    coherence_sim = np.sum(_row_normalize(candidate_embeddings) * _row_normalize(profile_embeddings), axis=1)
+    candidate_embeddings = None  # free (no longer needed at rank time)
+    profile_embeddings = None
 
-    def _row_normalize(a):
-        n = np.linalg.norm(a, axis=1, keepdims=True)
-        return np.divide(a, n, out=np.zeros_like(a), where=n > 1e-9)
-
-    ce = _row_normalize(candidate_embeddings)
-    pe = _row_normalize(profile_embeddings)
-    coherence_sim = np.sum(ce * pe, axis=1)
-    profile_embeddings = None  # free
+    # Role-level rubric matching: embed every role, then for each candidate take the
+    # BEST role match against each rubric item. This is what fixes the dilution that
+    # buries strong candidates whose single relevant role is averaged away.
+    print(f"Embedding {len(role_texts)} individual roles for role-level evidence...", flush=True)
+    role_embeddings = _row_normalize(get_embeddings(role_texts, batch_size=128))
+    role_texts = None  # free
+    rubric_n = _row_normalize(rubric_embeddings)          # (num_rubric_items, dim)
+    role_sims = role_embeddings @ rubric_n.T              # (num_roles, num_rubric_items)
+    role_embeddings = None
+    rubric_sims = np.full((N, role_sims.shape[1]), -1.0, dtype=np.float32)
+    np.maximum.at(rubric_sims, np.asarray(role_owner), role_sims)  # best role per item
+    role_sims = None
 
     print("Saving precomputed features...", flush=True)
     df = pd.DataFrame(feature_rows)
     df['coherence_sim'] = coherence_sim
+    # Per-candidate best-role similarity to each rubric item, ordered as
+    # rubric.json must_haves + nice_to_haves (== rubric_embeddings ids order).
+    df['rubric_sims'] = list(rubric_sims)
     df.to_parquet(os.path.join(artifacts_dir, 'precomputed_features.parquet'))
 
     print("Precomputation complete.", flush=True)

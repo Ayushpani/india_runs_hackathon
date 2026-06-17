@@ -5,8 +5,27 @@ RUBRIC = {
         {"id": "title_chaser", "text": "switches jobs every 1.5 years with no depth", "penalty": 0.35},
         {"id": "consulting_only", "text": "all consulting", "penalty": 0.55,
          "evidence_terms": ["TCS", "Infosys", "Wipro"]},
+        {"id": "research_only", "text": "pure research, no production", "penalty": 0.40},
     ]
 }
+
+
+def _cand_desc(description):
+    return {"career_history": [{"company": "ProductCo", "title": "ML Engineer",
+                                "description": description}], "skills": []}
+
+
+def test_research_only_not_triggered_by_internal_substring():
+    # 'internal' must NOT match the 'intern' research term (the substring bug).
+    cand = _cand_desc("Built a ranking pipeline for an internal recruiter-facing product")
+    m = evaluate_antisignals(cand, {"production_signal_count": 0}, RUBRIC, evidence_score=0.5)
+    assert m == 1.0, f"'internal' should not trigger research_only, got {m}"
+
+
+def test_research_only_fires_on_genuine_research():
+    cand = _cand_desc("Research intern; published a paper on arxiv, no production deployment")
+    m = evaluate_antisignals(cand, {"production_signal_count": 0}, RUBRIC, evidence_score=0.5)
+    assert m < 1.0, f"genuine research-only profile should be penalized, got {m}"
 
 
 def _cand(companies):
