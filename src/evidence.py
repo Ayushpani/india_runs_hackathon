@@ -1,7 +1,7 @@
-SIM_THRESHOLD = 0.35  # cosine below this is treated as background noise
+SIM_THRESHOLD = 0.30  # cosine below this is treated as background noise (tuned for role-level sims)
 
 
-def evaluate_evidence(sims_row, rubric, id_to_col, features):
+def evaluate_evidence(sims_row, rubric, id_to_col, features, sim_threshold=SIM_THRESHOLD):
     """
     Layer 2: Evidence vs must-haves and nice-to-haves.
 
@@ -22,7 +22,7 @@ def evaluate_evidence(sims_row, rubric, id_to_col, features):
             if col is None:
                 continue
             sim = float(sims_row[col])
-            score = max(0.0, (sim - SIM_THRESHOLD) / (1.0 - SIM_THRESHOLD))
+            score = max(0.0, (sim - sim_threshold) / (1.0 - sim_threshold))
             acc += score * w
         return (acc / total_w) if total_w > 0 else 0.0
 

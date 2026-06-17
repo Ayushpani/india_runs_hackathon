@@ -19,6 +19,8 @@ def parse_args():
     parser.add_argument("--candidates", default="../candidates.jsonl", help="Path to candidates.jsonl")
     parser.add_argument("--rubric", default="rubric.json", help="Path to rubric.json")
     parser.add_argument("--out", default="submission.csv", help="Path to write submission.csv")
+    parser.add_argument("--sim-threshold", type=float, default=0.30,
+                        help="Similarity floor for must-have/evidence matching (0.30 tuned for role-level sims)")
     return parser.parse_args()
 
 def main():
@@ -73,7 +75,7 @@ def main():
     mh_weights = np.array([it.get('weight', 1.0) for it in must_haves if it['id'] in id_to_col])
     mh_total = mh_weights.sum()
 
-    SIM_THRESHOLD = 0.35
+    SIM_THRESHOLD = args.sim_threshold
     mh_sims = sims_matrix[:, mh_cols]                                   # (N, M) best-role sims
     scores = np.maximum(0.0, (mh_sims - SIM_THRESHOLD) / (1.0 - SIM_THRESHOLD))
     must_have_scores = (scores @ mh_weights / mh_total) if mh_total > 0 else np.zeros(num_candidates)
@@ -116,7 +118,7 @@ def main():
             continue
 
         # Layer 2: Evidence fit score (best-role must/nice matches + bonuses)
-        l2_score = evaluate_evidence(sims_matrix[cand_idx], rubric, id_to_col, features)
+        l2_score = evaluate_evidence(sims_matrix[cand_idx], rubric, id_to_col, features, sim_threshold=args.sim_threshold)
         
         # Layer 3: Coherence (precomputed cosine -> multiplier; no model at rank time)
         l3_multiplier = coherence_multiplier(features.get('coherence_sim'))
