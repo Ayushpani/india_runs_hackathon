@@ -87,6 +87,25 @@ def evaluate_submission(submission_csv, golden_set_json):
     print(f"--------------------------")
     print(f"Composite: {composite:.4f}")
 
+    # Recall of known-good candidates. The metrics above re-rank only the golden
+    # items and append missed ones at the end, so they are *recall-blind*: a
+    # strong candidate buried outside the top-100 does not lower them. This block
+    # measures recall directly -- the fraction of labelled strong/relevant
+    # candidates that actually reach the submitted top-K.
+    positions = {cid: i + 1 for i, cid in enumerate(ranked_ids)}
+    strong = [cid for cid, v in golden.items() if v.get('relevance_tier', 0) >= 4]
+    relevant = [cid for cid, v in golden.items() if v.get('relevance_tier', 0) >= 3]
+    print("--------------------------")
+    print("Recall of labelled candidates (direct, recall-sensitive):")
+    for label, ids in [("STRONG  (tier>=4)", strong), ("RELEVANT(tier>=3)", relevant)]:
+        if not ids:
+            continue
+        cells = []
+        for k in (10, 50, 100):
+            hit = sum(1 for cid in ids if positions.get(cid, 10 ** 9) <= k)
+            cells.append(f"@{k}: {hit}/{len(ids)} ({100 * hit / len(ids):.0f}%)")
+        print(f"  {label}  " + "   ".join(cells))
+
 if __name__ == "__main__":
     if len(sys.argv) < 3:
         print("Usage: python golden_eval.py <submission_csv> <golden_set_json>")

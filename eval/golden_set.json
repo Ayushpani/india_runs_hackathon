@@ -13,12 +13,47 @@
     "headline": "Senior NLP Engineer | LLMs, RAG, Vector Search | ex-Top Tech",
     "note": "Bullseye: recruiter-facing RAG ranking 50M q/mo (BM25+dense BGE/FAISS + LLM rerank), eval framework, candidate-JD matching, LoRA/QLoRA fine-tune at Netflix/Yellow.ai."
   },
+  "CAND_0006418": {
+    "relevance_tier": 4,
+    "current_title": "Machine Learning Engineer",
+    "years_of_experience": 5.7,
+    "headline": "Machine Learning Engineer | Search, Ranking & Retrieval",
+    "note": "MISSED recall positive (rank ~94k): shipped multiple ranking models (XGBoost/LightGBM) at Flipkart; Semantic Search, Embeddings, Weaviate, Learning to Rank; rr0.92, open to work, github 60."
+  },
   "CAND_0015065": {
     "relevance_tier": 4,
     "current_title": "AI Research Engineer",
     "years_of_experience": 3.9,
     "headline": "AI Research Engineer | Building ML-powered solutions",
     "note": "Strong: Learning-to-Rank + IR + recsys (collab filtering) at Flipkart/Nykaa, RAG/Qdrant, available. Gap: only 3.9y, below 5-9 band; lighter on deep-learning."
+  },
+  "CAND_0045250": {
+    "relevance_tier": 4,
+    "current_title": "Applied ML Engineer",
+    "years_of_experience": 6.6,
+    "headline": "Applied ML Engineer | Search, Ranking & Retrieval",
+    "note": "MISSED recall positive (rank ~55k): shipped multiple ranking models (XGBoost/LightGBM) at Paytm; Sentence Transformers, Milvus, BM25, Vector Search, Embeddings; rr0.74, 15d notice."
+  },
+  "CAND_0049538": {
+    "relevance_tier": 4,
+    "current_title": "Applied ML Engineer",
+    "years_of_experience": 5.8,
+    "headline": "Applied ML Engineer | Search, Ranking & Retrieval",
+    "note": "MISSED recall positive (retrieval rank ~50k): owned the ranking layer / learning-to-rank + production ML pipelines; LtR, OpenSearch, Vector Search, Milvus, Embeddings; rr0.72, github 90.8, 30d notice. Strong, coherent, buried by career-averaging."
+  },
+  "CAND_0072660": {
+    "relevance_tier": 4,
+    "current_title": "Machine Learning Engineer",
+    "years_of_experience": 7.1,
+    "headline": "Machine Learning Engineer | ML, NLP, Recommendation Systems",
+    "note": "MISSED recall positive (rank ~28k): owned the ranking layer / learning-to-rank at Adobe; Information Retrieval, FAISS, OpenSearch, pgvector; 7.1y in band, open to work, 30d notice."
+  },
+  "CAND_0020991": {
+    "relevance_tier": 3,
+    "current_title": "Junior ML Engineer",
+    "years_of_experience": 4.9,
+    "headline": "Junior ML Engineer | 4.9 yrs in analytics & ML",
+    "note": "MISSED, relevant (rank ~2.6k): recommendation-style features at PhonePe/Unacademy, strong engagement (rr0.88, github 65); self-described lighter than FAANG ranking; Junior title at 4.9y."
   },
   "CAND_0023559": {
     "relevance_tier": 3,
@@ -62,6 +97,13 @@
     "headline": "Senior Software Engineer (ML) | Building ML-powered solutions",
     "note": "Adjacent: only 3.0y (just above floor); recsys + churn; vector-search skills; low engagement (rr0.26); US-based (no visa sponsorship per JD)."
   },
+  "CAND_0003609": {
+    "relevance_tier": 2,
+    "current_title": "Senior Software Engineer (ML)",
+    "years_of_experience": 6.1,
+    "headline": "Senior Software Engineer (ML) | Data Science & ML enthusiast",
+    "note": "MISSED, adjacent (rank ~2.5k): recsys-style + fraud-detection + forecasting at Sarvam/InMobi; github 65; not core ranking-at-scale."
+  },
   "CAND_0025293": {
     "relevance_tier": 2,
     "current_title": "Data Scientist",
@@ -90,6 +132,13 @@
     "headline": "Data Scientist | Building ML-powered solutions",
     "note": "Adjacent: 4.3y DS with recsys + fraud detection at Nykaa/Niramai; CV-heavy skills (CNN/Image Classification 60m); low engagement (rr0.47)."
   },
+  "CAND_0069248": {
+    "relevance_tier": 2,
+    "current_title": "AI Research Engineer",
+    "years_of_experience": 5.4,
+    "headline": "AI Research Engineer | Building ML-powered solutions",
+    "note": "MISSED, adjacent (rank ~2.6k): recsys-style + NLP classification + churn at Unacademy/Sarvam; relevant but not ranking-focused."
+  },
   "CAND_0070333": {
     "relevance_tier": 2,
     "current_title": "AI Research Engineer",
@@ -110,6 +159,13 @@
     "years_of_experience": 4.0,
     "headline": "Computer Vision Engineer | Building ML-powered solutions",
     "note": "Adjacent: titled CV Engineer; actual mix of NLP-classification + recsys; recsys/FAISS/Weaviate skills but CV core (image classification/moderation)."
+  },
+  "CAND_0097176": {
+    "relevance_tier": 2,
+    "current_title": "ML Engineer",
+    "years_of_experience": 5.9,
+    "headline": "ML Engineer | 5.9 yrs in analytics & ML",
+    "note": "MISSED, adjacent (rank ~4k): recsys + NLP classification + churn; first role at TCS (consulting); adjacent applied ML."
   },
   "CAND_0000015": {
     "relevance_tier": 1,
@@ -201,6 +257,34 @@
     "years_of_experience": 13.5,
     "headline": "Business Analyst | Helping teams scale",
     "note": "Trap: Business Analyst, marketing-manager summary, consulting career, incoherent; skill noise."
+  },
+  "CAND_0002697": {
+    "relevance_tier": 0,
+    "current_title": "Customer Support",
+    "years_of_experience": 9.1,
+    "headline": "Customer Support | Exploring AI & GenAI applications",
+    "note": "NEGATIVE CONTROL: Customer Support, incoherent profile with ranking/ML skill noise; must stay out."
+  },
+  "CAND_0017387": {
+    "relevance_tier": 0,
+    "current_title": "Content Writer",
+    "years_of_experience": 10.5,
+    "headline": "Content Writer | Exploring AI & GenAI applications",
+    "note": "NEGATIVE CONTROL: Content Writer, incoherent profile with ranking/ML skill noise; must stay out."
+  },
+  "CAND_0075111": {
+    "relevance_tier": 0,
+    "current_title": "Content Writer",
+    "years_of_experience": 13.3,
+    "headline": "Content Writer | AI enthusiast | Building with LLMs",
+    "note": "NEGATIVE CONTROL: Content Writer, incoherent profile with ranking/ML skill noise; must stay out."
+  },
+  "CAND_0084737": {
+    "relevance_tier": 0,
+    "current_title": "Mechanical Engineer",
+    "years_of_experience": 9.1,
+    "headline": "Mechanical Engineer | Generative AI explorer",
+    "note": "NEGATIVE CONTROL: Mechanical Engineer, incoherent profile (coh 0.33) with ranking skills tacked on - keyword stuffer; must stay out."
   },
   "CAND_0095619": {
     "relevance_tier": 0,
