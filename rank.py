@@ -136,7 +136,8 @@ def main():
             'score': final_score,
             'must_have_base': l2_score,
             'candidate_obj': cand,
-            'features': features
+            'features': features,
+            'sims_row': sims_matrix[cand_idx],
         })
         
     # Sort candidates by score descending, tie-break by candidate_id ascending
@@ -153,7 +154,8 @@ def main():
         cand = item['candidate_obj']
         features = item['features']
         
-        reasoning = generate_reasoning(cand, features, rubric, item['must_have_base'], score, rank=rank)
+        reasoning = generate_reasoning(cand, features, rubric, item['must_have_base'], score,
+                                        rank=rank, sims_row=item['sims_row'], id_to_col=id_to_col)
         
         rows.append({
             'candidate_id': cid,
