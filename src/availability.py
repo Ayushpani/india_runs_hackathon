@@ -94,5 +94,8 @@ def evaluate_availability(candidate, features, rubric):
         logistics_factor
     )
     
-    # Clamp to reasonable range to avoid distortion while maintaining weight
-    return float(max(0.1, min(1.5, availability_multiplier)))
+    # Availability should modulate, not dominate: a strong-fit candidate must not be
+    # buried by a logistics signal. Compress deviations from neutral and floor the
+    # penalty so the layer nudges the score rather than halving it.
+    compressed = 1.0 + (availability_multiplier - 1.0) * 0.5
+    return float(max(0.75, min(1.15, compressed)))

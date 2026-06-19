@@ -19,6 +19,9 @@ __pycache__/
 venv/
 env/
 
+# Scratch / dev helper files (diagnostics, probes, temp outputs)
+_*
+
 # OS / editor
 .DS_Store
 Thumbs.db
