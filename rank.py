@@ -14,13 +14,35 @@ from src.availability import evaluate_availability
 from src.reasoning import generate_reasoning
 
 
-def rank_from_features(df_features, rubric, sim_threshold=0.30, top_n=100,
+def _load_profiles(candidates_path, wanted_ids):
+    """Stream candidates.jsonl and parse only the records we actually scored (the
+    retrieved shortlist), keeping peak memory to that subset rather than the full pool.
+    The full records are needed by Layers 4/5 and the reasoning; they are not stored in
+    the feature parquet (which keeps the committed artifact small and reproducible)."""
+    profiles = {}
+    wanted = set(wanted_ids)
+    with open(candidates_path, 'r', encoding='utf-8') as f:
+        for line in f:
+            line = line.strip()
+            if not line:
+                continue
+            rec = json.loads(line)
+            cid = rec.get('candidate_id')
+            if cid in wanted:
+                profiles[cid] = rec
+                if len(profiles) == len(wanted):
+                    break
+    return profiles
+
+
+def rank_from_features(df_features, rubric, candidates_path, sim_threshold=0.30, top_n=100,
                        retrieve_k=2500, backfill=True, with_layers=False):
     """Core ranking, decoupled from file I/O so both the CLI and the hosted sandbox
     run the exact same code path.
 
-    Takes the precomputed feature table (rubric_sims + coherence_sim + raw_json +
-    numeric features) and returns ``{'rows': [...], 'dropped': [...]}``:
+    Takes the precomputed feature table (rubric_sims + coherence_sim + numeric features)
+    and the path to candidates.jsonl (used to load full records for the shortlist only),
+    and returns ``{'rows': [...], 'dropped': [...]}``:
 
       - rows:    the ranked top-N, each with candidate_id, rank, score, reasoning,
                  and (when with_layers) the L1-L5 component breakdown.
@@ -36,8 +58,7 @@ def rank_from_features(df_features, rubric, sim_threshold=0.30, top_n=100,
     rubric_items = rubric.get('must_haves', []) + rubric.get('nice_to_haves', [])
     id_to_col = {it['id']: i for i, it in enumerate(rubric_items)}
 
-    raw_by_id = dict(zip(df_features['candidate_id'].tolist(), df_features['raw_json'].tolist()))
-    features_list = df_features.drop(columns=['raw_json']).to_dict('records')
+    features_list = df_features.to_dict('records')
     features_by_id = {f['candidate_id']: f for f in features_list}
     num_candidates = len(df_features)
 
@@ -60,7 +81,7 @@ def rank_from_features(df_features, rubric, sim_threshold=0.30, top_n=100,
     top_k_retrieve = min(retrieve_k, num_candidates)
     top_indices = np.argsort(base_scores)[-top_k_retrieve:][::-1]
     retrieved_candidate_ids = set(df_features.iloc[top_indices]['candidate_id'])
-    candidate_profiles = {cid: json.loads(raw_by_id[cid]) for cid in retrieved_candidate_ids}
+    candidate_profiles = _load_profiles(candidates_path, retrieved_candidate_ids)
 
     # Detailed Layer 2-5 scoring on the retrieved subset.
     scored_candidates = []
@@ -175,8 +196,8 @@ def main():
     df_features = pd.read_parquet(parquet_path)
 
     print("Ranking (retrieve -> 5-layer scoring -> reasoning)...", flush=True)
-    result = rank_from_features(df_features, rubric, sim_threshold=args.sim_threshold,
-                                top_n=100, backfill=True)
+    result = rank_from_features(df_features, rubric, args.candidates,
+                                sim_threshold=args.sim_threshold, top_n=100, backfill=True)
     rows = result['rows']
 
     print(f"Saving submission to {args.out}...", flush=True)

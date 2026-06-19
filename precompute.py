@@ -157,10 +157,6 @@ def precompute(subsample=False, candidates_path=None,
             'github_activity_score': signals.get('github_activity_score', -1),
             'notice_period_days': signals.get('notice_period_days', 0),
             'last_active_date': signals.get('last_active_date', '2020-01-01'),
-            # Full record so rank.py needs no raw JSONL access (Layers 4/5 + reasoning
-            # walk the full career_history / skills / signals arrays). Reuse the
-            # original line (a reference shared with `lines`) -- no re-serialization.
-            'raw_json': line,
         })
 
     def _row_normalize(a):

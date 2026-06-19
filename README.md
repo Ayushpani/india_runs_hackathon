@@ -74,16 +74,17 @@ step itself is a light, deterministic pass that meets a strict latency budget.
   job description ───┤      │                  │ ────────────────▶ │                          │ ──▶ submission.csv
   (rubric.json)      │      │  embed roles +   │ features.parquet  │  retrieve → score → top  │     (100 ranked
                      │      │  derive features │ (role sims +      │  100 + reasoning         │      candidates +
-                     │      │  + coherence     │  coherence + raw) │                          │      justifications)
+                     │      │  + coherence     │  coherence)       │                          │      justifications)
                      │      └──────────────────┘                   └──────────────────────────┘
                      │
                      └─ parsed into a structured rubric of must-haves, nice-to-haves,
                         anti-signals, logistics, and behavioural priors
 ```
 
-The ranking step never loads a transformer and never re-reads the raw candidate file. Both
-are confined to the offline phase, which is exactly why ranking the full pool takes seconds
-rather than minutes.
+The ranking step never loads a transformer, and it reads the raw candidate file only to pull
+full records for the retrieved shortlist -- never to embed or scan the whole pool. The model
+and the heavy data work live in the offline phase, which is exactly why ranking the full pool
+takes seconds rather than minutes.
 
 ---
 
@@ -107,8 +108,10 @@ Run once over the full pool. For every candidate it:
 - Derives compact numeric features: an experience-consistency score, a production-signal
   count (mentions of shipping, scale, deployment), average tenure, and selected behavioural
   signals.
-- Stores the full original record as a `raw_json` column, so the ranking step can rebuild
-  complete profiles for the shortlist without touching the source file.
+- Stores only compact features and role-level similarities, not the raw records, so the
+  feature artifact stays small (about 3 MB) and is committed to the repository. Full candidate
+  records are read back at rank time for the retrieved shortlist only, straight from
+  `candidates.jsonl`.
 
 The job description is distilled into `rubric.json`, whose items are embedded once.
 
@@ -251,7 +254,8 @@ The ranking step must run within five minutes, in 16 GB of RAM, on CPU only, wit
 network access. RDSR clears these with room to spare:
 
 - **Ranking runtime:** a few seconds for the full 100,000-candidate pool on CPU, because the
-  transformer and the raw-data scan live in the offline phase.
+  transformer and all embedding live in the offline phase (ranking reads only the shortlist's
+  records from the source file).
 - **Memory:** precomputation streams and parses one record at a time; ranking works on
   compact arrays and a columnar feature table.
 - **No network or model calls during ranking:** all inference is offline; ranking performs
@@ -285,7 +289,7 @@ redrob-ranker/
 │   ├── golden_eval.py     NDCG, MAP, and precision metrics against a labelled set
 │   └── golden_set.json    Hand-labelled relevance tiers for local evaluation
 ├── tests/                 Unit tests for the scoring gates
-└── artifacts/             Generated precomputed artifacts (not version-controlled)
+└── artifacts/             Precomputed features (the slim ~3 MB parquet is committed; rest generated)
 ```
 
 ---

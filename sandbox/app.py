@@ -117,7 +117,7 @@ def run_ranking(file_path):
                 f.write(json.dumps(c) + "\n")
         precompute(candidates_path=jsonl, out_dir=tmp)
         df = pd.read_parquet(os.path.join(tmp, 'precomputed_features.parquet'))
-        result = rank_from_features(df, RUBRIC, top_n=len(candidates),
+        result = rank_from_features(df, RUBRIC, jsonl, top_n=len(candidates),
                                     backfill=False, with_layers=True)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
