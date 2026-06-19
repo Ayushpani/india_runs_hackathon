@@ -27,15 +27,27 @@ python -c "import app; print('ok')"      # imports gradio + the pipeline
 python app.py                            # opens the demo at http://127.0.0.1:7860
 ```
 
-## 3. Push to the Space
+## 3. Push to the Space (Python API -- no CLI / PATH needed)
 
-```
-pip install -U huggingface_hub
-huggingface-cli login                     # paste a write token from huggingface.co/settings/tokens
-huggingface-cli repo create redrob-ranker-sandbox --repo-type space --space_sdk gradio
-huggingface-cli upload AyushPani/redrob-ranker-sandbox . . --repo-type space
-```
+The `huggingface-cli` command is often not on PATH, and `pip install -U huggingface_hub`
+can pull a version that conflicts with `transformers`. Use the Python API instead, with the
+already-installed `huggingface_hub`:
 
-The Space builds automatically; the first build installs torch/transformers and downloads
-the embedding model (one time). The resulting URL goes in `submission_metadata.yaml` as
-`sandbox_link`.
+1. Get a **Write** token at https://huggingface.co/settings/tokens.
+2. Authenticate (paste the token at the hidden prompt; answer `n` to the git-credential
+   question):
+
+   ```
+   python -c "from huggingface_hub import login; login()"
+   ```
+
+3. Deploy:
+
+   ```
+   python _deploy.py
+   ```
+
+`_deploy.py` creates the Space (`AyushPani/redrob-ranker-sandbox`, gradio SDK) and uploads
+this folder. The Space then builds automatically; the first build installs torch/transformers
+and downloads the embedding model once. The resulting URL goes in `submission_metadata.yaml`
+as `sandbox_link`.
