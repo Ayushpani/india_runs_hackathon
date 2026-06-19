@@ -43,12 +43,14 @@ def test_reasoning_varies_between_candidates():
     assert a != b
 
 
+_HEDGES = ("lower-confidence pick", "included with reservations", "a borderline call")
+
+
 def test_tone_tracks_rank():
     top = generate_reasoning(STRONG, FEAT_STRONG, RUBRIC, 0.8, 0.05, rank=1)
     bottom = generate_reasoning(STRONG, FEAT_STRONG, RUBRIC, 0.8, 0.01, rank=95)
-    assert ("matches" in top.lower()) or ("bullseye" in top.lower())   # confident at top
-    assert "lower-confidence pick" not in top.lower()
-    assert "lower-confidence pick" in bottom.lower()                    # hedged at bottom
+    assert not any(h in top.lower() for h in _HEDGES)       # confident at top, never hedged
+    assert any(h in bottom.lower() for h in _HEDGES)        # hedged at bottom
 
 
 def test_names_real_tech_only():

@@ -1,4 +1,5 @@
 from datetime import datetime
+import hashlib
 
 REF_DATE = datetime(2026, 6, 15)
 
@@ -23,9 +24,62 @@ _MH_PHRASE = {
     'strong_python':   ('production Python engineering', 'engineering'),
 }
 
+# Evidence phrases, matched against the candidate's own career text. First hit wins,
+# so the highlight names a real practice the candidate describes -- not a guess.
+_EVAL_TERMS = (
+    ('ndcg', 'NDCG-tracked evaluation'),
+    ('mrr', 'MRR-tracked evaluation'),
+    ('recall@', 'recall@k evaluation'),
+    ('a/b', 'A/B experimentation'),
+    ('ab test', 'A/B experimentation'),
+    ('experimentation', 'online experimentation'),
+    ('offline-online', 'offline/online evaluation'),
+    ('offline/online', 'offline/online evaluation'),
+    ('offline', 'offline/online evaluation'),
+    ('online evaluation', 'offline/online evaluation'),
+    ('evaluation', 'systematic evaluation'),
+)
+
+# Closing "fit" phrases, by tone. Selecting from a pool (by a stable per-candidate
+# hash, not by rank) is what removes the two-phrase alternation a reviewer reads as
+# template-generated. {f} is the candidate's strongest matched focus area.
+_TOP_TIES = (
+    "a direct hit on the JD's {f} requirements",
+    "squarely on-target for the role's {f} focus",
+    "exactly the {f} profile the JD calls for",
+    "a clean match to the JD's {f} priorities",
+    "a bullseye for the JD's {f} needs",
+    "strong, on-target {f} evidence",
+)
+_MID_TIES = (
+    "a solid fit for the JD's {f} priorities",
+    "well aligned with the role's {f} work",
+    "clear {f} relevance, a notch below the leaders",
+    "good {f} coverage, just short of the top matches",
+)
+_LOW_LEADS = (
+    "Adjacent to the JD's {f} focus.",
+    "A partial fit on {f}.",
+    "Relevant on {f}, with gaps.",
+    "On-topic for {f}, but not top-tier.",
+    "Some {f} signal, lighter than the leaders.",
+    "Covers {f}, though not deeply.",
+)
+# Hedge intros for the lower tier; each takes a trailing noun-phrase reason. Rotating
+# these (by hash) keeps the bottom half from all closing the same way.
+_LOW_HEDGE = (
+    "A lower-confidence pick:",
+    "Included with reservations:",
+    "A borderline call:",
+)
+
 
 def _fmt_years(y):
     return f"{y:.0f}y" if abs(y - round(y)) < 0.1 else f"{y:.1f}y"
+
+
+def _cap(s):
+    return (s[0].upper() + s[1:]) if s else s
 
 
 def _capabilities(rubric, sims_row, id_to_col, corpus):
@@ -52,9 +106,10 @@ def _capabilities(rubric, sims_row, id_to_col, corpus):
 def generate_reasoning(candidate, features, rubric, must_have_base, final_score,
                        rank=None, sims_row=None, id_to_col=None):
     """A 1-2 sentence, fact-grounded justification. Every clause is drawn from values
-    in the candidate record, so it cannot hallucinate; the lead is each candidate's
-    own strongest matched requirement + real tech + employer, so rows are genuinely
-    distinct rather than templated; and the tone tracks the rank."""
+    in the candidate record, so it cannot hallucinate. Structure, the closing fit
+    phrase, and which secondary evidence is emphasised are all chosen by a stable hash
+    of the candidate -- so adjacent rows do not share a visible skeleton -- while the
+    tone (confident vs. hedged) still tracks the rank."""
     profile = candidate.get('profile', {})
     skills = candidate.get('skills', []) or []
     history = candidate.get('career_history', []) or []
@@ -72,6 +127,7 @@ def generate_reasoning(candidate, features, rubric, must_have_base, final_score,
               + " " + " ".join((s.get('name', '') or '') for s in skills)).lower()
     caps, focus = _capabilities(rubric, sims_row, id_to_col, corpus)
     cap_phrase = caps[0] if len(caps) == 1 else f"{caps[0]}, {caps[1]}"
+    cap_cap = _cap(cap_phrase)
 
     prod = features.get('production_signal_count', 0) or 0
     verb = 'shipped' if prod >= 2 else ('built' if prod >= 1 else 'worked on')
@@ -100,17 +156,43 @@ def generate_reasoning(candidate, features, rubric, must_have_base, final_score,
     tech_paren = f" ({', '.join(named)})" if named else ""
     tech_with = (" with " + (named[0] if len(named) == 1 else f"{named[0]} and {named[1]}")) if named else ""
 
-    # Sentence 1: rotate form; the distinguishing content is cap_phrase + companies + tech.
-    form = rank % 3
+    # Stable per-candidate seed: structure/phrasing vary by *who* the candidate is, not
+    # by their position in the list, so neighbouring ranks never visibly alternate.
+    cid = candidate.get('candidate_id') or (title + yrs)
+    h = int(hashlib.md5(str(cid).encode('utf-8')).hexdigest(), 16)
+
+    # Sentence 1: four genuinely different orderings; tech is always carried so a named
+    # skill is never dropped.
+    form = h % 4
     if form == 0:
-        s1 = f"{yrs} {title} who has {verb} {cap_phrase}{at_co}{tech_paren}."
+        s1 = f"{_cap(verb)} {cap_phrase}{at_co}{tech_paren}."
     elif form == 1:
         s1 = f"{title} ({yrs}){at_co}: {cap_phrase}{tech_with}."
-    else:
-        cap_cap = cap_phrase[0].upper() + cap_phrase[1:]
+    elif form == 2:
         s1 = f"{cap_cap}{at_co}{tech_paren}; {yrs} as {title}."
+    else:
+        s1 = f"{yrs} {title}{at_co}, {verb} {cap_phrase}{tech_with}."
 
-    # Signals + honest concerns.
+    # Secondary evidence highlight -- a real, distinguishing detail. Collected from the
+    # record, then one is chosen by hash so different candidates emphasise different
+    # (true) strengths instead of all reading the same way.
+    eval_phrase = next((ph for term, ph in _EVAL_TERMS if term in corpus), None)
+    _VDB = {'pinecone', 'faiss', 'milvus', 'qdrant', 'weaviate', 'pgvector'}
+    highlights = []
+    if eval_phrase and 'evaluation' not in cap_phrase.lower():
+        highlights.append(eval_phrase)
+    if prod >= 2:
+        highlights.append("production-scale deployment")
+    if any(n.lower() in _VDB for n in named):
+        highlights.append("hands-on vector-search infrastructure")
+    if len(caps) > 1 and caps[1].lower() not in cap_phrase.lower():
+        highlights.append(caps[1])
+    # Never echo something sentence 1 already states (companies are named there, so a
+    # generic "product-company experience" line would just repeat them).
+    highlights = [hl for hl in highlights if hl.lower() not in s1.lower()]
+    highlight = highlights[(h // 4) % len(highlights)] if highlights else None
+
+    # Availability + honest concerns, both grounded in the signals.
     rr = signals.get('recruiter_response_rate', 0) or 0
     notice = signals.get('notice_period_days', 0) or 0
     otw = bool(signals.get('open_to_work_flag'))
@@ -145,21 +227,32 @@ def generate_reasoning(candidate, features, rubric, must_have_base, final_score,
     if 0 < years < 5:
         concerns.append(f"earlier-career ({yrs} vs the 5-9y target)")
 
-    # Sentence 2: JD tie (to their strongest area) + engagement/concern; tone by rank.
-    even = (rank % 2 == 0)
-    if rank <= 15:
-        tie = f"Directly matches the JD's {focus} focus." if even else f"A bullseye for the JD's {focus} needs."
-        s2 = f"{tie} {avail[0].upper() + avail[1:]}."
+    # Sentence 2: tone by rank, phrasing + assembly by hash. The closing fit phrase is
+    # drawn from a pool, an evidence highlight may precede it, and an honest caveat is
+    # surfaced when one exists -- so no fixed [fact][tie] skeleton repeats down the list.
+    if rank <= 50:
+        pool = _TOP_TIES if rank <= 15 else _MID_TIES
+        tie = pool[(h // 16) % len(pool)].format(f=focus)
+        shape = (h // 64) % 3
+        # "X makes it {tie}" only fits the top-tier noun-phrase ties; mid-tier ties
+        # ("clear ranking relevance, a notch below the leaders") only take "backed by".
+        if highlight and shape == 0 and rank <= 15:
+            core = f"{_cap(highlight)} makes it {tie}."
+        elif highlight and shape != 2:
+            core = f"{_cap(tie)}, backed by {highlight}."
+        else:
+            core = f"{_cap(tie)}."
+        bits = [core]
         if concerns:
-            s2 += f" Minor caveat: {concerns[0]}."
-    elif rank <= 50:
-        tie = f"A solid fit for the JD's {focus} priorities." if even else f"Strong alignment with the JD's {focus} work."
-        s2 = f"{tie} {avail[0].upper() + avail[1:]}."
-        if concerns:
-            s2 += " Note: " + "; ".join(concerns[:2]) + "."
+            bits.append(f"One caveat: {concerns[0]}." if rank <= 15
+                        else "Note: " + "; ".join(concerns[:2]) + ".")
+        else:
+            bits.append(f"{_cap(avail)}.")
+        s2 = " ".join(bits)
     else:
-        tie = f"Adjacent to the JD's {focus} focus." if even else f"A partial fit for the JD's {focus} needs."
-        hedge = concerns[0] if concerns else "below the core matches on overall fit"
-        s2 = f"{tie} A lower-confidence pick: {hedge}."
+        lead = _LOW_LEADS[(h // 16) % len(_LOW_LEADS)].format(f=focus)
+        intro = _LOW_HEDGE[(h // 256) % len(_LOW_HEDGE)]
+        reason = concerns[0] if concerns else "overall fit a step below the core matches"
+        s2 = f"{lead} {intro} {reason}."
 
     return f"{s1} {s2}".strip()
