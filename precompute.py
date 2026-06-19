@@ -10,23 +10,24 @@ def mean_pooling(model_output, attention_mask):
     input_mask_expanded = attention_mask.unsqueeze(-1).expand(token_embeddings.size()).float()
     return torch.sum(token_embeddings * input_mask_expanded, 1) / torch.clamp(input_mask_expanded.sum(1), min=1e-9)
 
-def precompute(subsample=False, candidates_path=None):
+def precompute(subsample=False, candidates_path=None,
+               model_name='sentence-transformers/all-MiniLM-L6-v2', out_dir=None):
     script_dir = os.path.dirname(os.path.abspath(__file__))
     if candidates_path is None:
         candidates_path = os.path.join(script_dir, '..', 'candidates.jsonl')
-    artifacts_dir = os.path.join(script_dir, 'artifacts')
+    artifacts_dir = out_dir if out_dir else os.path.join(script_dir, 'artifacts')
     try:
         os.makedirs(artifacts_dir, exist_ok=True)
     except PermissionError:
         if not os.path.isdir(artifacts_dir):
             raise
-    
+
     import torch
     torch.set_num_threads(os.cpu_count() or 4)
-    
-    print("Loading Transformers model...", flush=True)
-    tokenizer = AutoTokenizer.from_pretrained('sentence-transformers/all-MiniLM-L6-v2')
-    model = AutoModel.from_pretrained('sentence-transformers/all-MiniLM-L6-v2')
+
+    print(f"Loading Transformers model: {model_name}...", flush=True)
+    tokenizer = AutoTokenizer.from_pretrained(model_name)
+    model = AutoModel.from_pretrained(model_name)
     
     def get_embeddings(texts, batch_size=128):
         all_embeddings = []
@@ -211,5 +212,10 @@ if __name__ == "__main__":
     parser.add_argument('--subsample', action='store_true')
     parser.add_argument('--candidates', default=None,
                         help="Path to candidates.jsonl (defaults to ../candidates.jsonl)")
+    parser.add_argument('--model', default='sentence-transformers/all-MiniLM-L6-v2',
+                        help="HuggingFace embedding model id")
+    parser.add_argument('--out-dir', default=None,
+                        help="Artifacts output directory (defaults to ./artifacts)")
     args = parser.parse_args()
-    precompute(subsample=args.subsample, candidates_path=args.candidates)
+    precompute(subsample=args.subsample, candidates_path=args.candidates,
+               model_name=args.model, out_dir=args.out_dir)

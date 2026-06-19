@@ -72,9 +72,9 @@ step itself is a light, deterministic pass that meets a strict latency budget.
                      │      ┌──────────────────┐                   ┌──────────────────────────┐
                      ├────▶ │   precompute.py  │     artifacts/    │          rank.py         │
   job description ───┤      │                  │ ────────────────▶ │                          │ ──▶ submission.csv
-  (rubric.json)      │      │  embed + derive  │  embeddings .npy  │  retrieve → score → top  │     (100 ranked
-                     │      │  features +      │  features.parquet │  100 + reasoning         │      candidates +
-                     │      │  coherence       │  rubric .npy      │                          │      justifications)
+  (rubric.json)      │      │  embed roles +   │ features.parquet  │  retrieve → score → top  │     (100 ranked
+                     │      │  derive features │ (role sims +      │  100 + reasoning         │      candidates +
+                     │      │  + coherence     │  coherence + raw) │                          │      justifications)
                      │      └──────────────────┘                   └──────────────────────────┘
                      │
                      └─ parsed into a structured rubric of must-haves, nice-to-haves,
@@ -93,8 +93,13 @@ rather than minutes.
 
 Run once over the full pool. For every candidate it:
 
-- Embeds the career-history text (titles and role descriptions) with
-  `sentence-transformers/all-MiniLM-L6-v2` (384-dimensional, mean-pooled).
+- Embeds each career role separately (title and description) with
+  `sentence-transformers/all-MiniLM-L6-v2` (384-dimensional, mean-pooled), then records, for
+  every rubric item, the candidate's single best-matching role. Scoring on the strongest role
+  rather than a whole-career average is what stops one genuinely relevant role from being
+  diluted away by unrelated ones — the failure mode that buries strong but narrowly described
+  candidates. These best-role similarities are stored as the `rubric_sims` column, which the
+  ranker reads directly with no model in the loop.
 - Embeds the self-stated profile text (title, headline, summary) and stores the cosine
   similarity between profile and career as a `coherence_sim` feature. Coherence depends only
   on the candidate, not the job, so it is computed here, once. This is what keeps the
@@ -118,9 +123,10 @@ skeptical scoring cascade ranks the shortlist.
 ```
    100,000 candidates
         │
-        │   Vectorised dense retrieval:
-        │   cosine(career embedding, must-have embeddings), threshold 0.35,
-        │   weighted by must-have importance, gated by experience consistency
+        │   Vectorised retrieval over precomputed best-role similarities:
+        │   per-candidate best-role match to each must-have, floored at 0.30
+        │   (configurable), weighted by must-have importance, gated by
+        │   experience consistency
         ▼
      2,500 candidates                     <-- high-recall shortlist (cheap, fully vectorised)
         │
@@ -151,9 +157,9 @@ combine into a score.
       │ no
       ▼
   ┌──────────────────────────┐   ┌──────────────────────────────────────────┐
-  │ L2  Evidence fit          │   │  semantic match of career history to       │
-  │     (the base score)      │──▶│  weighted must-haves + nice-to-haves,      │
-  │                           │   │  plus production-signal bonuses             │
+  │ L2  Evidence fit          │   │  best-role semantic match to weighted      │
+  │     (the base score)      │──▶│  must-haves + nice-to-haves, plus          │
+  │                           │   │  production-signal bonuses                  │
   └──────────────────────────┘   └──────────────────────────────────────────┘
       │
       ▼
@@ -320,6 +326,10 @@ python precompute.py --subsample
 python rank.py --candidates ../candidates.jsonl --out submission.csv
 ```
 
+The similarity floor used for must-have and evidence matching is exposed as
+`--sim-threshold` (default `0.30`, tuned for the role-level similarities); lowering it widens
+recall at the cost of precision, and raising it does the reverse.
+
 **3. Validate the submission format:**
 
 ```
@@ -381,8 +391,8 @@ behaviour, not to fit weights aggressively against.
 ## Limitations and future work
 
 - **Hybrid retrieval.** Fusing the dense signal with a lexical one could improve recall for
-  candidates who use exact, rare terminology; the lexical components exist but are not yet
-  part of the main retrieval path.
+  candidates who use exact, rare terminology; a standalone lexical baseline (`baseline.py`)
+  exists, but lexical scoring is not yet fused into the main retrieval path.
 - **Behavioural calibration.** The availability layer uses interpretable, hand-set weights.
   With labelled outcome data, these could be calibrated empirically.
 - **Golden-set breadth.** A larger, more independently sourced labelled set would give a
