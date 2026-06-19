@@ -1,7 +1,11 @@
-# Gradio is provided by the Space SDK (see sdk_version in README.md); do not pin it here.
-numpy==2.3.5
-pandas==3.0.2
-pyarrow==24.0.0
+# Sandbox demo dependencies. Looser than the project's exact-reproduction pins
+# (requirements.txt in the repo root) because the Space bundles Gradio, which caps
+# pandas<3.0. Exact reproduction is the GitHub repo's job; here we only need the
+# demo to run. The embedding stack (torch/transformers) stays pinned so ranking
+# behaviour matches. Gradio itself is provided by the Space SDK (see README.md).
+numpy<2.3
+pandas<3.0
+pyarrow
 torch==2.10.0
 transformers==4.57.6
 huggingface-hub<1.0
