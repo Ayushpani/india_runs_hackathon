@@ -1,0 +1,96 @@
+[
+  {
+    "candidate_id": "DEMO_HONEYPOT_YOE",
+    "profile": {
+      "anonymized_name": "Synthetic Trap A",
+      "headline": "Senior AI Engineer | Retrieval & Ranking",
+      "summary": "Built embedding-based retrieval and ranking systems in production. (Synthetic profile: stated experience contradicts the career history below.)",
+      "location": "Pune", "country": "India",
+      "years_of_experience": 18,
+      "current_title": "Senior AI Engineer", "current_company": "Acme AI",
+      "current_company_size": "201-500", "current_industry": "Software"
+    },
+    "career_history": [
+      {"company": "Acme AI", "title": "Senior AI Engineer", "start_date": "2023-06-01", "end_date": "2026-06-01",
+       "duration_months": 36, "is_current": true, "industry": "Software", "company_size": "201-500",
+       "description": "Shipped embedding retrieval and ranking systems to production; vector search, NDCG evaluation, A/B testing."}
+    ],
+    "education": [], "certifications": [], "languages": ["English"],
+    "redrob_signals": {"last_active_date": "2026-06-10", "open_to_work_flag": true, "recruiter_response_rate": 0.8,
+      "notice_period_days": 30, "github_activity_score": 40, "interview_completion_rate": 1.0, "preferred_work_mode": "hybrid"}
+  },
+  {
+    "candidate_id": "DEMO_HONEYPOT_SKILLS",
+    "profile": {
+      "anonymized_name": "Synthetic Trap B",
+      "headline": "ML Engineer | Vector Search",
+      "summary": "(Synthetic profile: claims expert-level skills with zero months of actual usage.)",
+      "location": "Noida", "country": "India",
+      "years_of_experience": 6,
+      "current_title": "Machine Learning Engineer", "current_company": "Beta Labs",
+      "current_company_size": "51-200", "current_industry": "Software"
+    },
+    "career_history": [
+      {"company": "Beta Labs", "title": "Machine Learning Engineer", "start_date": "2020-06-01", "end_date": "2026-06-01",
+       "duration_months": 72, "is_current": true, "industry": "Software", "company_size": "51-200",
+       "description": "Built ranking and recommendation systems; retrieval, embeddings, evaluation."}
+    ],
+    "skills": [
+      {"name": "Pinecone", "proficiency": "expert", "duration_months": 0},
+      {"name": "FAISS", "proficiency": "expert", "duration_months": 0},
+      {"name": "Learning to Rank", "proficiency": "advanced", "duration_months": 0},
+      {"name": "Python", "proficiency": "advanced", "duration_months": 60}
+    ],
+    "education": [], "certifications": [], "languages": ["English"],
+    "redrob_signals": {"last_active_date": "2026-06-08", "open_to_work_flag": true, "recruiter_response_rate": 0.75,
+      "notice_period_days": 45, "github_activity_score": 30, "interview_completion_rate": 1.0, "preferred_work_mode": "onsite"}
+  },
+  {
+    "candidate_id": "DEMO_CONSULTING_ONLY",
+    "profile": {
+      "anonymized_name": "Synthetic Trap C",
+      "headline": "Technology Lead | Search & Recommendations",
+      "summary": "Delivered search and recommendation features for enterprise clients. (Synthetic profile: entire career at IT-services firms.)",
+      "location": "Pune", "country": "India",
+      "years_of_experience": 7,
+      "current_title": "Technology Lead", "current_company": "Infosys",
+      "current_company_size": "10000+", "current_industry": "IT Services"
+    },
+    "career_history": [
+      {"company": "Infosys", "title": "Technology Lead", "start_date": "2022-01-01", "end_date": "2026-06-01",
+       "duration_months": 53, "is_current": true, "industry": "IT Services", "company_size": "10000+",
+       "description": "Built ranking and recommendation systems and embedding retrieval for client projects; NDCG evaluation."},
+      {"company": "TCS", "title": "Senior Systems Engineer", "start_date": "2019-01-01", "end_date": "2022-01-01",
+       "duration_months": 36, "is_current": false, "industry": "IT Services", "company_size": "10000+",
+       "description": "Search relevance and recommendation pipelines for clients; Python."}
+    ],
+    "education": [], "certifications": [], "languages": ["English"],
+    "redrob_signals": {"last_active_date": "2026-06-05", "open_to_work_flag": true, "recruiter_response_rate": 0.7,
+      "notice_period_days": 60, "github_activity_score": 10, "interview_completion_rate": 1.0, "preferred_work_mode": "hybrid"}
+  },
+  {
+    "candidate_id": "DEMO_KEYWORD_STUFFER",
+    "profile": {
+      "anonymized_name": "Synthetic Trap D",
+      "headline": "Pinecone Weaviate FAISS Milvus RAG LLM Vector Search Ranking NDCG Embeddings Transformer",
+      "summary": "Catering operations manager. Managed banquet logistics, vendor contracts, and event staffing schedules. (Synthetic profile: skills list and headline are stuffed with on-topic terms that the actual career does not support.)",
+      "location": "Pune", "country": "India",
+      "years_of_experience": 6,
+      "current_title": "Senior AI Engineer", "current_company": "Grand Banquets",
+      "current_company_size": "51-200", "current_industry": "Hospitality"
+    },
+    "career_history": [
+      {"company": "Grand Banquets", "title": "Catering Operations Manager", "start_date": "2020-06-01", "end_date": "2026-06-01",
+       "duration_months": 72, "is_current": true, "industry": "Hospitality", "company_size": "51-200",
+       "description": "Managed banquet logistics, vendor contracts, staffing rosters, and food inventory for large events."}
+    ],
+    "skills": [
+      {"name": "Pinecone", "proficiency": "expert", "duration_months": 60},
+      {"name": "Learning to Rank", "proficiency": "expert", "duration_months": 60},
+      {"name": "RAG", "proficiency": "expert", "duration_months": 60}
+    ],
+    "education": [], "certifications": [], "languages": ["English"],
+    "redrob_signals": {"last_active_date": "2026-06-09", "open_to_work_flag": true, "recruiter_response_rate": 0.8,
+      "notice_period_days": 30, "github_activity_score": 20, "interview_completion_rate": 1.0, "preferred_work_mode": "hybrid"}
+  }
+]

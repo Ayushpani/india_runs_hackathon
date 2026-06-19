@@ -22,3 +22,13 @@ env/
 Thumbs.db
 .idea/
 .vscode/
+
+# Sandbox: runtime files are copied in from the parent at deploy time (see
+# sandbox/DEPLOY.md), and the candidate data sample is not redistributed here.
+# Only the Space-specific sources are tracked.
+sandbox/src/
+sandbox/precompute.py
+sandbox/rank.py
+sandbox/rubric.json
+sandbox/sample_candidates.json
+sandbox/_*.py
