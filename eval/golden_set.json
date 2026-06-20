@@ -292,5 +292,145 @@
     "years_of_experience": 15.6,
     "headline": "NLP Engineer | Applied ML | Building intelligent products",
     "note": "HONEYPOT: keyword-perfect ranking profile (Learning-to-Rank expert, owned e-commerce ranking layer) BUT impossible - profile claims 15.6y vs 4.2y evidence; skill durations (Pinecone 74m, Weaviate 60m) exceed 50-month total career."
+  },
+  "CAND_0065878": {
+    "relevance_tier": 4,
+    "current_title": "Senior Data Scientist",
+    "years_of_experience": 7.8,
+    "headline": "Senior Data Scientist | ML, NLP, Recommendation Systems",
+    "note": "Strong: owned ranking layer (hand-tuned -> learning-to-rank) at Niramai/Glance, 10M+ content recsys at Uber; 7.8y in band; some CV skill noise; rr0.48."
+  },
+  "CAND_0039383": {
+    "relevance_tier": 4,
+    "current_title": "Applied ML Engineer",
+    "years_of_experience": 7.1,
+    "headline": "Applied ML Engineer | Building intelligent products",
+    "note": "Strong: shipped multiple ranking models (XGBoost/LightGBM) for discovery feed at Meesho/Paytm, semantic search 500K docs at Swiggy; 7.1y; FAISS expert."
+  },
+  "CAND_0037980": {
+    "relevance_tier": 4,
+    "current_title": "Senior Applied Scientist",
+    "years_of_experience": 9.0,
+    "headline": "Senior Engineer | Information Retrieval at scale",
+    "note": "Strong: IR at scale, designed ranking layer + personalization infra at Salesforce/Verloop/Niramai; BM25/Search-Infra/Indexing expert; 9.0y (top of band)."
+  },
+  "CAND_0015528": {
+    "relevance_tier": 3,
+    "current_title": "Applied ML Engineer",
+    "years_of_experience": 7.4,
+    "headline": "Applied ML Engineer | Building intelligent products",
+    "note": "Relevant: content recommendation 10M+ (collab + content ranking) at Krutrim/Rephrase, production ML pipelines; 7.4y; Weaviate/pgvector; some LangChain wrapper flavor."
+  },
+  "CAND_0052335": {
+    "relevance_tier": 3,
+    "current_title": "Applied ML Engineer",
+    "years_of_experience": 6.4,
+    "headline": "Applied ML Engineer | Building intelligent products",
+    "note": "Relevant: owned ranking layer evolving to LtR at Aganitha (LtR expert), RAG chatbot at Wysa; 6.4y; smaller product cos + some wrapper/diffusion noise."
+  },
+  "CAND_0023587": {
+    "relevance_tier": 2,
+    "current_title": "ML Engineer",
+    "years_of_experience": 3.2,
+    "headline": "ML Engineer | 3.2 yrs in analytics & ML",
+    "note": "Adjacent: lightweight recsys ('lighter than FAANG ranking') + NLP classification at Swiggy/Aganitha; only 3.2y (below band); thin."
+  },
+  "CAND_0072232": {
+    "relevance_tier": 2,
+    "current_title": "ML Engineer",
+    "years_of_experience": 4.0,
+    "headline": "ML Engineer | 4.0 yrs in analytics & ML",
+    "note": "Adjacent: forecasting + diffusion + lightweight recsys; 4.0y below band; BM25 int; not core ranking."
+  },
+  "CAND_0072020": {
+    "relevance_tier": 2,
+    "current_title": "Senior Software Engineer (ML)",
+    "years_of_experience": 6.1,
+    "headline": "Senior Software Engineer (ML) | Building ML-powered solutions",
+    "note": "Adjacent: time-series forecasting (supply chain) heavy + lightweight recsys; Milvus/Elasticsearch present; 6.1y; not core ranking."
+  },
+  "CAND_0001302": {
+    "relevance_tier": 2,
+    "current_title": "Computer Vision Engineer",
+    "years_of_experience": 5.8,
+    "headline": "Computer Vision Engineer | Building ML-powered solutions",
+    "note": "Adjacent: CV-titled; churn/predictive + lightweight recsys + fraud; LtR/OpenSearch int but CV/forecasting core."
+  },
+  "CAND_0069638": {
+    "relevance_tier": 2,
+    "current_title": "Computer Vision Engineer",
+    "years_of_experience": 6.2,
+    "headline": "Computer Vision Engineer | Data Science & ML enthusiast",
+    "note": "Adjacent: CV-titled; lightweight recsys + NLP sentiment; Semantic Search adv but CV core."
+  },
+  "CAND_0030550": {
+    "relevance_tier": 2,
+    "current_title": "AI Research Engineer",
+    "years_of_experience": 5.2,
+    "headline": "AI Research Engineer | 5.2 yrs in analytics & ML",
+    "note": "Adjacent: time-series forecasting + CV image moderation + lightweight recsys; Pinecone adv but forecasting/CV core; rr0.34 weak."
+  },
+  "CAND_0016267": {
+    "relevance_tier": 1,
+    "current_title": "AI Specialist",
+    "years_of_experience": 3.6,
+    "headline": "AI Specialist | 3.6 yrs in analytics & ML",
+    "note": "Weak: single 43m role, lightweight recsys; 3.6y junior; YOLO/RL noise; thin evidence."
+  },
+  "CAND_0079830": {
+    "relevance_tier": 1,
+    "current_title": "Junior ML Engineer",
+    "years_of_experience": 3.6,
+    "headline": "Junior ML Engineer | Data Science & ML enthusiast",
+    "note": "Weak: single role at BYJU'S, lightweight recsys; 3.6y junior; thin."
+  },
+  "CAND_0064571": {
+    "relevance_tier": 1,
+    "current_title": "Backend Engineer",
+    "years_of_experience": 7.4,
+    "headline": "Backend Engineer | 7.4+ yrs in data engineering",
+    "note": "Weak: data/backend engineer (pipelines, warehouse); FAISS adv skill but career is data engineering, not ML/ranking."
+  },
+  "CAND_0005393": {
+    "relevance_tier": 1,
+    "current_title": "Data Analyst",
+    "years_of_experience": 6.0,
+    "headline": "Data Analyst | SQL, Spark, Cloud",
+    "note": "Weak: data analyst (SQL/warehouse) at Ola/HCL/Cognizant; ranking skill noise; not an ML practitioner."
+  },
+  "CAND_0054649": {
+    "relevance_tier": 1,
+    "current_title": "Software Engineer",
+    "years_of_experience": 4.9,
+    "headline": "Software Engineer | SQL, Spark, Cloud",
+    "note": "Weak: backend/data SWE at Mphasis/InMobi; CV/ASR skill noise but career is data pipelines/backend."
+  },
+  "CAND_0000074": {
+    "relevance_tier": 0,
+    "current_title": "Operations Manager",
+    "years_of_experience": 1.9,
+    "headline": "Operations Manager | Generative AI explorer",
+    "note": "NEGATIVE CONTROL: Operations Manager (marketing career), 1.9y; IR/Sentence-Transformers skills tacked on; incoherent keyword-noise; must stay out."
+  },
+  "CAND_0000862": {
+    "relevance_tier": 0,
+    "current_title": "Content Writer",
+    "years_of_experience": 11.1,
+    "headline": "Content Writer | Exploring AI & GenAI applications",
+    "note": "NEGATIVE CONTROL: Content Writer, career is support/ops/sales; Recommendation Systems skill noise; incoherent; must stay out."
+  },
+  "CAND_0001113": {
+    "relevance_tier": 0,
+    "current_title": "Business Analyst",
+    "years_of_experience": 4.2,
+    "headline": "Business Analyst | Generative AI explorer",
+    "note": "NEGATIVE CONTROL: Business Analyst, accounting/content career; Recommendation Systems adv skill noise; incoherent; must stay out."
+  },
+  "CAND_0002336": {
+    "relevance_tier": 0,
+    "current_title": "Accountant",
+    "years_of_experience": 8.7,
+    "headline": "Accountant | AI enthusiast | Building with LLMs",
+    "note": "NEGATIVE CONTROL: Accountant, accounting/HR/support career; data-pipeline skill noise; incoherent; must stay out."
   }
 }

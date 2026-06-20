@@ -83,15 +83,17 @@ def explain(cid, state):
     if not state or not cid or cid not in state.get('layers', {}):
         return '<div class="rdsr-muted">Select a candidate to see how its score was built.</div>'
     L = state['layers'][cid]
-    final = L['L2_evidence'] * L['L3_coherence'] * L['L4_antisignals'] * L['L5_availability']
+    l6 = L.get('L6_seniority', 1.0)
+    final = L['L2_evidence'] * L['L3_coherence'] * L['L4_antisignals'] * L['L5_availability'] * l6
     rows = (_bar('L2 &middot; Evidence fit (base)', L['L2_evidence'], 'base')
             + _bar('L3 &middot; Coherence (multiplier)', L['L3_coherence'], 'mult')
             + _bar('L4 &middot; Anti-signals (multiplier)', L['L4_antisignals'], 'mult')
-            + _bar('L5 &middot; Availability (multiplier)', L['L5_availability'], 'mult'))
+            + _bar('L5 &middot; Availability (multiplier)', L['L5_availability'], 'mult')
+            + _bar('L6 &middot; Seniority (multiplier)', l6, 'mult'))
     return (f'<div class="rdsr-panel"><div class="rdsr-h">Score breakdown &middot; {cid}</div>'
             f'<div class="rdsr-muted" style="margin-bottom:10px">L1 consistency / honeypot gate: passed</div>'
             f'{rows}'
-            f'<div class="rdsr-formula">Final = L2 &times; L3 &times; L4 &times; L5 = <b>{final:.4f}</b></div>'
+            f'<div class="rdsr-formula">Final = L2 &times; L3 &times; L4 &times; L5 &times; L6 = <b>{final:.4f}</b></div>'
             f'<div class="rdsr-reason-box"><b>Reasoning for the recruiter</b><br>{state["reason"][cid]}</div>'
             f'</div>')
 
@@ -188,14 +190,14 @@ This ranker's core conviction: **a candidate must demonstrate fit, not merely cl
   the candidate's *single best-matching role* (so one strong role is not diluted by unrelated ones).
   Profile-vs-career coherence and compact behavioural features are precomputed too.
 - **Online (seconds, CPU, no network):** a vectorised retrieval pass shortlists candidates, then a
-  five-layer skeptical cascade scores them and writes the ranked CSV.
+  six-layer skeptical cascade scores them and writes the ranked CSV.
 
 ### Retrieval
 
 Candidates are shortlisted by their best-role similarity to the weighted **must-haves**, floored at
 0.30 and gated by experience consistency. This is a recall step; the judging happens in the cascade.
 
-### The five-layer cascade
+### The six-layer cascade
 
 | Layer | Role | Defends against |
 |---|---|---|
@@ -204,10 +206,11 @@ Candidates are shortlisted by their best-role similarity to the weighted **must-
 | **L3 Coherence** | multiplier | keyword-stuffed / scrambled profiles |
 | **L4 Anti-signals** | multiplier | the JD's explicit disqualifiers (consulting-only, job-hopping-without-depth, wrapper-only, CV/speech-only, research-only) |
 | **L5 Availability** | multiplier | strong-on-paper but unreachable candidates |
+| **L6 Seniority** | multiplier | mis-fit to the JD's stated 5-9 year experience band |
 
-**Final score = Evidence x Coherence x Anti-signals x Availability.** The multiplicative form means
-a serious weakness on any axis visibly discounts an otherwise strong profile, rather than being
-out-voted by a high evidence match.
+**Final score = Evidence x Coherence x Anti-signals x Availability x Seniority.** The multiplicative
+form means a serious weakness on any axis visibly discounts an otherwise strong profile, rather than
+being out-voted by a high evidence match.
 
 ### Honeypot handling
 

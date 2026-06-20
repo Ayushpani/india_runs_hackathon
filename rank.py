@@ -11,6 +11,7 @@ from src.evidence import evaluate_evidence
 from src.coherence import coherence_multiplier
 from src.antisignals import evaluate_antisignals
 from src.availability import evaluate_availability
+from src.seniority import seniority_multiplier
 from src.reasoning import generate_reasoning
 
 
@@ -107,7 +108,8 @@ def rank_from_features(df_features, rubric, candidates_path, sim_threshold=0.30,
         l3_multiplier = coherence_multiplier(features.get('coherence_sim'))
         l4_multiplier = evaluate_antisignals(cand, features, rubric, evidence_score=l2_score)
         l5_multiplier = evaluate_availability(cand, features, rubric)
-        final_score = l2_score * l3_multiplier * l4_multiplier * l5_multiplier
+        l6_multiplier = seniority_multiplier(cand, rubric)
+        final_score = l2_score * l3_multiplier * l4_multiplier * l5_multiplier * l6_multiplier
 
         entry = {
             'candidate_id': cid,
@@ -124,6 +126,7 @@ def rank_from_features(df_features, rubric, candidates_path, sim_threshold=0.30,
                 'L3_coherence': float(l3_multiplier),
                 'L4_antisignals': float(l4_multiplier),
                 'L5_availability': float(l5_multiplier),
+                'L6_seniority': float(l6_multiplier),
             }
         scored_candidates.append(entry)
 

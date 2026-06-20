@@ -133,7 +133,7 @@ skeptical scoring cascade ranks the shortlist.
         ▼
      2,500 candidates                     <-- high-recall shortlist (cheap, fully vectorised)
         │
-        │   Five-layer skeptical scoring (per candidate)
+        │   Six-layer skeptical scoring (per candidate)
         ▼
        100 candidates                      <-- ranked best-first, ties broken by candidate_id
         │
@@ -146,7 +146,7 @@ skeptical scoring cascade ranks the shortlist.
 
 ## The scoring cascade
 
-Each candidate in the shortlist passes through five layers. The first is a gate; the rest
+Each candidate in the shortlist passes through six layers. The first is a gate; the rest
 combine into a score.
 
 ```
@@ -179,6 +179,11 @@ combine into a score.
   ┌──────────────────────────┐   ┌──────────────────────────────────────────┐
   │ L5  Availability (× mult.)│──▶│  recency, response rate, notice period,     │
   └──────────────────────────┘   │  work-mode and relocation fit               │
+      │                          └──────────────────────────────────────────┘
+      ▼
+  ┌──────────────────────────┐   ┌──────────────────────────────────────────┐
+  │ L6  Seniority  (× mult.)  │──▶│  fit to the JD's stated 5-9 year band;      │
+  └──────────────────────────┘   │  gentle taper outside, hard floor below 2y  │
       │
       ▼
    final score
@@ -191,6 +196,7 @@ combine into a score.
 | L3 Coherence | `src/coherence.py` | Keyword stuffing, scrambled profiles |
 | L4 Anti-signals | `src/antisignals.py` | The job description's explicit disqualifiers |
 | L5 Availability | `src/availability.py` | Strong-on-paper but unreachable candidates |
+| L6 Seniority | `src/seniority.py` | Mis-fit to the JD's stated experience band |
 
 ---
 
@@ -203,6 +209,7 @@ For each candidate that clears the Layer 1 gate:
                x coherence_multiplier
                x anti_signal_multiplier
                x availability_multiplier
+               x seniority_multiplier
 ```
 
 The multiplicative form is deliberate. A strong evidence match is necessary but not
