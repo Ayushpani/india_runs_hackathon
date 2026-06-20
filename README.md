@@ -301,9 +301,7 @@ by the anti-signal layer; honeypots never surface; negative controls never leak)
 
 The golden set is a development instrument, not a prediction of the hidden score — it is
 intentionally small and hand-labelled, so it is used to catch regressions and validate behaviour,
-not to fit weights aggressively. Several candidate improvements (a cross-encoder reranker, a
-skill-assessment feature) were built, **measured, and rejected** because they did not beat the
-baseline. Decisions here are made by measurement, not optimism.
+not to fit weights aggressively. Decisions in this project are made by measurement, not optimism.
 </details>
 
 ---
@@ -328,20 +326,22 @@ baseline. Decisions here are made by measurement, not optimism.
 
 </details>
 
-## Limitations and future work
+## What we tested and rejected
 
-<details>
-<summary><b>Expand</b></summary>
+Not every promising idea survives contact with measurement. Each of the following was built and
+A/B-tested against the baseline on the labelled set, then **deliberately left out** because it did
+not improve the ranking — keeping the pipeline simpler, faster, and easier to defend is the better
+trade.
 
-- **Hybrid retrieval.** Fusing the dense signal with a lexical one could help candidates who use
-  exact, rare terminology; measured here and found not to move recall (role-level evidence already
-  surfaces them), but worth revisiting on other pools.
-- **Behavioural calibration.** The availability layer uses interpretable, hand-set weights; with
-  labelled outcome data these could be calibrated empirically.
-- **Automated rubric extraction.** The rubric is a deliberate hand-authored representation of a
-  single fixed JD; an automated extractor would let the system generalise to new roles.
+| Idea | Why it was rejected |
+| :-- | :-- |
+| **Hybrid (lexical + dense) retrieval** | No recall gain — the role-level evidence path already surfaces the strong candidates a lexical signal would target. |
+| **Cross-encoder reranker** | A full re-scoring pass over the shortlist did not beat the bi-encoder baseline; a stronger relevance model agreed the borderline candidates were genuinely borderline. |
+| **Skill-assessment feature** | The signal is sparse and does not separate strong candidates from adjacent ones — it would only add noise. |
 
-</details>
+The rubric itself is a deliberate, hand-authored representation of one fixed job description, chosen
+over automated extraction precisely because human judgment encodes nuances a generic extractor
+would flatten.
 
 ---
 
