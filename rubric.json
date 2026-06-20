@@ -62,13 +62,25 @@
       "penalty": 0.55,
       "evidence_terms": [
         "TCS",
+        "Tata Consultancy",
         "Infosys",
         "Wipro",
         "Accenture",
         "Cognizant",
         "Capgemini",
         "HCL",
-        "Tech Mahindra"
+        "Tech Mahindra",
+        "Mphasis",
+        "Mindtree",
+        "LTIMindtree",
+        "L&T Infotech",
+        "Hexaware",
+        "Cyient",
+        "Persistent Systems",
+        "Zensar",
+        "Genpact",
+        "EXL",
+        "WNS"
       ]
     },
     {
